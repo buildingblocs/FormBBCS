@@ -170,13 +170,18 @@ timeouts bound how long a submission waits.
 
 ### clamd configuration
 
-clamd must accept a 20 MB stream: set `StreamMaxLength` to at least `25M` and
-keep `MaxFileSize`/`MaxScanSize` ≥ that. `clamav/clamav` reads
-`/etc/clamav/clamd.conf`; how to apply this (thin derived image vs. env/volume)
-is left to the builder. Leave `AlertEncrypted` off so password-protected PDFs
-and zips pass, matching upstream's behaviour of treating unscannable files as
-OK. Set `ConcurrentDatabaseReload no` if memory is tight (avoids doubling RAM
-during definition reloads at the cost of a brief scan pause).
+clamd must accept a 20 MB stream with `StreamMaxLength`, `MaxFileSize` and
+`MaxScanSize` ≥ 25 MB. ClamAV 1.4's defaults (100M / 100M / 400M) already satisfy
+this, so they are left unchanged (lowering them would only widen what goes
+unscanned, since files over the limits are skipped with `stream: OK`). The
+sidecar is a thin derived image (`clamav/Dockerfile`) that sets only:
+
+- `AlertEncrypted no`: password-protected PDFs and zips pass, matching
+  upstream's behaviour of treating unscannable files as OK.
+- `ConcurrentDatabaseReload no`: avoids doubling RAM during definition reloads
+  (which would OOM the 2 GiB sidecar), at the cost of a brief scan pause.
+
+`test/check-clamconf.sh` asserts these effective values.
 
 ### SeaweedFS client (`s3.service.ts`)
 

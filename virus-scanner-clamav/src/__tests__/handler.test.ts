@@ -89,6 +89,17 @@ describe('handler', () => {
     expect(body(result)).toEqual({ message: 'Failed to scan file', key: KEY })
   })
 
+  it('destroys the S3 stream when the scan fails before reading it', async () => {
+    const stream = Readable.from([Buffer.from('hello')])
+    deps.s3.getObjectStream.mockResolvedValueOnce(stream)
+    deps.scan.mockRejectedValueOnce(new Error('connect ECONNREFUSED'))
+
+    const result = await deps.handler({ key: KEY })
+
+    expect(result.statusCode).toBe(500)
+    expect(stream.destroyed).toBe(true)
+  })
+
   it('returns 500 and does not copy when the scan fails mid-stream', async () => {
     deps.scan.mockRejectedValueOnce(new Error('clamd error: size limit'))
     const result = await deps.handler({ key: KEY })

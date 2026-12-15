@@ -35,7 +35,7 @@ copied by version into the clean bucket, and the server returns a Lambda-shaped
   (`us-east-1`), `S3_ACCESS_KEY_ID` (required), `S3_SECRET_ACCESS_KEY` (required),
   `QUARANTINE_BUCKET` (required), `CLEAN_BUCKET` (required), `CLAMD_HOST`
   (`127.0.0.1`), `CLAMD_PORT` (`3310`), `CLAMD_TIMEOUT_MS` (`30000`), `PORT` (`8080`).
-- clamd limits: `StreamMaxLength 25M`, `MaxFileSize 25M`, `MaxScanSize 100M`,
+- clamd: keep ClamAV 1.4 limit defaults (100M/100M/400M); set only `ConcurrentDatabaseReload no` and
   `AlertEncrypted no`.
 - Never log file contents or credentials.
 - Pin images: `clamav/clamav:1.4`, `chrislusf/seaweedfs:4.52`, `node:22-bookworm-slim`.

@@ -72,7 +72,12 @@ export const createHandler = (deps: HandlerDeps) => {
       }
       ;({ versionId, contentLength: size } = head)
       const stream = await s3.getObjectStream(quarantineBucket, key, versionId)
-      verdict = await scan(stream)
+      try {
+        verdict = await scan(stream)
+      } finally {
+        // Unread S3 bodies hold a socket from the client's pool; never leak one.
+        stream.destroy()
+      }
     } catch (err) {
       log.error({ err, durationMs: Date.now() - started }, 'Failed to scan file')
       return result(500, { message: 'Failed to scan file', key })

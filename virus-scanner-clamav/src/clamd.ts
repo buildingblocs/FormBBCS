@@ -103,8 +103,8 @@ export const scanStream = async (
   input: Readable,
   opts: ClamdOptions,
 ): Promise<ScanResult> => {
-  const reply = await exchange(opts, 'zINSTREAM\0', async (socket) => {
-    try {
+  try {
+    const reply = await exchange(opts, 'zINSTREAM\0', async (socket) => {
       for await (const chunk of input) {
         const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
         for (let offset = 0; offset < buf.length; offset += MAX_FRAME) {
@@ -113,11 +113,13 @@ export const scanStream = async (
         }
       }
       await write(socket, frameHeader(0))
-    } finally {
-      input.destroy()
-    }
-  })
-  return parseReply(reply)
+    })
+    return parseReply(reply)
+  } finally {
+    // Always release the source (e.g. an S3 response holding a pooled socket),
+    // including when clamd was never reached or timed out mid-read.
+    input.destroy()
+  }
 }
 
 /** True only if clamd answers PING with PONG. Never rejects. */

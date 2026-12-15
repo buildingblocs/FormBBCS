@@ -171,6 +171,16 @@ describe('scanStream', () => {
       scanStream(Readable.from([Buffer.from('x')]), opts(fake.port)),
     ).rejects.toThrow()
   })
+
+  it('destroys the input stream when clamd is unreachable', async () => {
+    const fake = await startFakeClamd({ reply: '' })
+    await new Promise((r) => servers.pop()!.close(r))
+    const input = Readable.from([Buffer.from('x')])
+
+    await expect(scanStream(input, opts(fake.port))).rejects.toThrow()
+
+    expect(input.destroyed).toBe(true)
+  })
 })
 
 describe('ping', () => {

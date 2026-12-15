@@ -57,4 +57,18 @@ properties:
         image: ghcr.io/buildingblocs/formbbcs-clamav:main
         resources:
           cpu: 1.0
-          memory: 2Gi
+          memory: 2Gi # enough with ConcurrentDatabaseReload off (see clamav/Dockerfile)
+        probes:
+          # Allow up to ~5.5 min for the first definition download and load.
+          - type: Startup
+            tcpSocket:
+              port: 3310
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 10
+          # Restart clamd if it stops accepting connections (e.g. after an OOM).
+          - type: Liveness
+            tcpSocket:
+              port: 3310
+            periodSeconds: 30
+            failureThreshold: 3
